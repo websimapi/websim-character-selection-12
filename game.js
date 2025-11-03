@@ -29,8 +29,9 @@ function gameLoop(timestamp) {
             // Calculate speed based on character stats
             const speedStat = player.speedStat || 5; // Default to 5 if not set
             const speedRatio = speedStat / 5;
-            const excessRatio = Math.max(0, speedRatio - 1);
-            const speedBonusMultiplier = 1 + (excessRatio * 0.02); // 2% bonus per point above 1
+            // The bonus is now 8% for every point the speedRatio is above 1.
+            // This provides a more significant speed increase for faster characters.
+            const speedBonusMultiplier = 1 + (Math.max(0, speedRatio - 1) * 0.08);
             const finalSpeed = BASE_SPEED * speedBonusMultiplier;
 
             const moveDistance = finalSpeed * deltaTime;
