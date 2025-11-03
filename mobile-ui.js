@@ -21,6 +21,7 @@ function updateMobileSlotPicker() {
     picker.querySelectorAll('.slot-pill').forEach(btn => {
         const idx = parseInt(btn.dataset.slot, 10);
         btn.classList.toggle('occupied', !!playerSlots[idx]?.occupied);
+        btn.classList.toggle('current', idx === mySlotIndex);
     });
 }
 
