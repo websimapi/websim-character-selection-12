@@ -52,7 +52,12 @@ function gameLoop(timestamp) {
         if (!player) return;
         player.el.style.left = `${Math.round(player.x)}px`;
         player.el.style.top = `${Math.round(player.y)}px`;
-        const scaleX = player.facing === 'left' ? -1 : 1;
+        
+        let scaleX = player.facing === 'left' ? -1 : 1;
+        if (player.defaultFacing === 'left') {
+            scaleX *= -1; // Invert scale for left-facing sprites
+        }
+        
         player.el.style.transform = `translate(-50%, -100%) rotateX(-60deg) scaleX(${scaleX})`;
     });
 
@@ -137,7 +142,8 @@ function initGameScene(finalPlayerSlots) {
                 targetX: startX,
                 targetY: startY,
                 el: charEl,
-                facing: 'right' // Default facing direction
+                facing: 'right', // Default facing direction
+                defaultFacing: characterData.defaultFacing || 'right'
             };
             
             charEl.style.left = `${startX}px`;
