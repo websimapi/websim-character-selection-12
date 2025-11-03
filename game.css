@@ -29,7 +29,7 @@
     width: 512px;
     height: 512px;
     background-image: url('/rugged_terrain.png');
-    background-size: 256px 256px;
+    background-size: 128px 128px;
     image-rendering: pixelated;
 }
 

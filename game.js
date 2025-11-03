@@ -1,6 +1,6 @@
 // NEW: World and Camera state
 const CHUNK_SIZE = 512; // pixels
-const RENDER_DISTANCE = 2; // chunks from the center chunk (e.g., 1 = 3x3 grid)
+const RENDER_DISTANCE = 3; // chunks from the center chunk (e.g., 1 = 3x3 grid)
 const PLAYER_SPEED = 200; // pixels per second
 
 let camera = { x: 0, y: 0 };
