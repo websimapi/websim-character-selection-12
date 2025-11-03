@@ -236,7 +236,7 @@ function setupMovement() {
 
         const moveData = { type: 'player_move', slotIndex: mySlotIndex, x: targetX, y: targetY };
         if (isHost) {
-            broadcastToClients(moveData, mySlotIndex);
+            broadcastToClients(moveData);
         } else {
             sendToHost(moveData);
         }
