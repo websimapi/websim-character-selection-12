@@ -4,14 +4,14 @@ const characters = [
     { 
         name: 'Archer', 
         genders: {
-            male: { img: '/character2.png' },
-            female: { img: '/character_archer_female.png' }
+            male: { img: '/character2.png', defaultFacing: 'right' },
+            female: { img: '/character_archer_female.png', defaultFacing: 'left' }
         },
         baseHue: 120, 
         stats: { strength: 6, speed: 9, magic: 4, armour: 5 } 
     },
-    { name: 'Wizard', img: '/character_wizard.png', baseHue: 60, stats: { strength: 3, speed: 6, magic: 10, armour: 3 } },
-    { name: 'Valkyrie', img: '/character_valkrie.png', baseHue: 0, stats: { strength: 7, speed: 7, magic: 6, armour: 6 } }
+    { name: 'Wizard', img: '/character_wizard.png', baseHue: 60, stats: { strength: 3, speed: 6, magic: 10, armour: 3 }, defaultFacing: 'right' },
+    { name: 'Valkyrie', img: '/character_valkrie.png', baseHue: 0, stats: { strength: 7, speed: 7, magic: 6, armour: 6 }, defaultFacing: 'right' }
 ];
 
 const ANIMATION_DURATION = 500; // ms

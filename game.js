@@ -118,8 +118,10 @@ function initGameScene(finalPlayerSlots) {
             const characterData = characters[slot.characterIndex];
             
             let imgSrc;
+            let genderData;
             if (characterData.genders) {
-                imgSrc = characterData.genders[slot.gender || 'male'].img;
+                genderData = characterData.genders[slot.gender || 'male'];
+                imgSrc = genderData.img;
             } else {
                 imgSrc = characterData.img;
             }
@@ -143,7 +145,7 @@ function initGameScene(finalPlayerSlots) {
                 targetY: startY,
                 el: charEl,
                 facing: 'right', // Default facing direction
-                defaultFacing: characterData.defaultFacing || 'right'
+                defaultFacing: genderData?.defaultFacing || characterData.defaultFacing || 'right'
             };
             
             charEl.style.left = `${startX}px`;
@@ -236,7 +238,7 @@ function setupMovement() {
 
         const moveData = { type: 'player_move', slotIndex: mySlotIndex, x: targetX, y: targetY };
         if (isHost) {
-            broadcastToClients(moveData);
+            broadcastToClients(moveData, mySlotIndex);
         } else {
             sendToHost(moveData);
         }

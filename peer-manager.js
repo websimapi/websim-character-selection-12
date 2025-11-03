@@ -203,20 +203,22 @@ function handleClientMessage(conn, data) {
             hostAssignClientToSlot(conn.peer, data.targetIndex);
             break;
         case 'player_move':
-            // Client is sending their move, broadcast it to others
+            // Client is sending their move, update it for the host
+            updatePlayerPosition(slotIndex, data.x, data.y);
+            // and broadcast it to other clients
             broadcastToClients({
                 type: 'player_move',
                 slotIndex: slotIndex,
                 x: data.x,
                 y: data.y
-            });
+            }, conn.peer); // Exclude the sender
             break;
     }
 }
 
-function broadcastToClients(message) {
+function broadcastToClients(message, excludePeerId = null) {
     connections.forEach(conn => {
-        if (conn.open) {
+        if (conn.open && conn.peer !== excludePeerId) {
             conn.send(message);
         }
     });
