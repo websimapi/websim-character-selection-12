@@ -1,7 +1,7 @@
 // NEW: World and Camera state
 const CHUNK_SIZE = 512; // pixels
 const RENDER_DISTANCE = 5; // chunks from the center chunk (e.g., 1 = 3x3 grid)
-const PLAYER_SPEED = 200; // pixels per second
+const BASE_SPEED = 200; // pixels per second
 
 let camera = { x: 0, y: 0 };
 let playerPositions = []; // Array to store { x, y, targetX, targetY, el } for each player
@@ -26,7 +26,14 @@ function gameLoop(timestamp) {
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance > 1) {
-            const moveDistance = PLAYER_SPEED * deltaTime;
+            // Calculate speed based on character stats
+            const speedStat = player.speedStat || 5; // Default to 5 if not set
+            const speedRatio = speedStat / 5;
+            const excessRatio = Math.max(0, speedRatio - 1);
+            const speedBonusMultiplier = 1 + (excessRatio * 0.02); // 2% bonus per point above 1
+            const finalSpeed = BASE_SPEED * speedBonusMultiplier;
+
+            const moveDistance = finalSpeed * deltaTime;
             player.x += (dx / distance) * Math.min(moveDistance, distance);
             player.y += (dy / distance) * Math.min(moveDistance, distance);
 
@@ -145,7 +152,8 @@ function initGameScene(finalPlayerSlots) {
                 targetY: startY,
                 el: charEl,
                 facing: 'right', // Default facing direction
-                defaultFacing: genderData?.defaultFacing || characterData.defaultFacing || 'right'
+                defaultFacing: genderData?.defaultFacing || characterData.defaultFacing || 'right',
+                speedStat: characterData.stats.speed
             };
             
             charEl.style.left = `${startX}px`;
