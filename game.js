@@ -29,6 +29,14 @@ function gameLoop(timestamp) {
             const moveDistance = PLAYER_SPEED * deltaTime;
             player.x += (dx / distance) * Math.min(moveDistance, distance);
             player.y += (dy / distance) * Math.min(moveDistance, distance);
+
+            // Update facing direction based on horizontal movement
+            if (Math.abs(dx) > 1) { // Threshold to prevent flipping when stopping
+                const newFacing = dx > 0 ? 'right' : 'left';
+                if (player.facing !== newFacing) {
+                    player.facing = newFacing;
+                }
+            }
         }
     });
 
@@ -44,6 +52,8 @@ function gameLoop(timestamp) {
         if (!player) return;
         player.el.style.left = `${Math.round(player.x)}px`;
         player.el.style.top = `${Math.round(player.y)}px`;
+        const scaleX = player.facing === 'left' ? -1 : 1;
+        player.el.style.transform = `translate(-50%, -100%) rotateX(-60deg) scaleX(${scaleX})`;
     });
 
     // Update world/camera transform
@@ -126,7 +136,8 @@ function initGameScene(finalPlayerSlots) {
                 y: startY,
                 targetX: startX,
                 targetY: startY,
-                el: charEl
+                el: charEl,
+                facing: 'right' // Default facing direction
             };
             
             charEl.style.left = `${startX}px`;
