@@ -1,0 +1,10 @@
+if (charSelection) charSelection.classList.remove('visible');
+if (gameControls) gameControls.classList.add('hidden');
+if (mobilePicker) mobilePicker.classList.add('hidden');
+if (hostQr) hostQr.classList.remove('visible');
+
+if (gameScene) {
+    gameScene.classList.remove('hidden');
+    initGameScene(window.playerSlots);
+}
+
