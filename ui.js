@@ -205,3 +205,25 @@ function updateCharacterSlotsUI() {
     renderPlayersStrip();
     updateMobileSlotPicker();
 }
+
+function enterGameScene() {
+    const charSelection = document.querySelector('.character-selection');
+    const gameControls = document.getElementById('game-controls');
+    const mobilePicker = document.getElementById('mobile-slot-picker');
+    const hostQr = document.getElementById('host-qr-display');
+    const gameScene = document.getElementById('game-scene');
+
+    if (charSelection) charSelection.classList.remove('visible');
+    if (gameControls) gameControls.classList.add('hidden');
+    if (mobilePicker) mobilePicker.classList.add('hidden');
+    if (hostQr) hostQr.classList.remove('visible');
+
+    if (gameScene) {
+        gameScene.classList.remove('hidden');
+        if (typeof initGameScene === 'function') {
+            initGameScene(window.playerSlots);
+        } else {
+            console.error('initGameScene is not defined');
+        }
+    }
+}
