@@ -74,8 +74,8 @@
 
 #game-controls {
     position: fixed;
-    top: 20px;
-    left: 20px;
+    top: 5px;
+    left: 5px;
     transform: none;
     z-index: 50;
 }
