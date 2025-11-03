@@ -70,6 +70,7 @@ function handleHostMessage(data) {
         case 'slot_assignment':
             console.log('Assigned to slot:', data.slot);
             playerSlots = data.playerSlots;
+            suppressUIAnimationOnce = true;
             updateCharacterSlotsUI(); // Full sync on first join
             mySlotIndex = data.slot;
             applyMobileSingleSlotMode();
