@@ -1,7 +1,103 @@
+// NEW: World and Camera state
+const CHUNK_SIZE = 512; // pixels
+const RENDER_DISTANCE = 1; // chunks from the center chunk (e.g., 1 = 3x3 grid)
+const PLAYER_SPEED = 200; // pixels per second
+
+let camera = { x: 0, y: 0 };
+let playerPositions = []; // Array to store { x, y, targetX, targetY, el } for each player
+let activeChunks = new Map();
+let gameLoopId = null; // To store the requestAnimationFrame ID
+let lastTimestamp = 0;
+
+function gameLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const deltaTime = (timestamp - lastTimestamp) / 1000; // seconds
+    lastTimestamp = timestamp;
+
+    const gameWorld = document.getElementById('game-world');
+    if (!gameWorld) return;
+
+    // 1. Update player positions (smoothing)
+    playerPositions.forEach(player => {
+        if (!player) return;
+        
+        const dx = player.targetX - player.x;
+        const dy = player.targetY - player.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance > 1) {
+            const moveDistance = PLAYER_SPEED * deltaTime;
+            player.x += (dx / distance) * Math.min(moveDistance, distance);
+            player.y += (dy / distance) * Math.min(moveDistance, distance);
+        }
+    });
+
+    // 2. Update camera to follow local player
+    const myPlayerPos = playerPositions[mySlotIndex];
+    if (myPlayerPos) {
+        camera.x += (myPlayerPos.x - camera.x) * 0.1;
+        camera.y += (myPlayerPos.y - camera.y) * 0.1;
+    }
+
+    // 3. Update DOM elements
+    playerPositions.forEach(player => {
+        if (!player) return;
+        player.el.style.left = `${Math.round(player.x)}px`;
+        player.el.style.top = `${Math.round(player.y)}px`;
+    });
+
+    // Update world/camera transform
+    gameWorld.style.transform = `rotateX(60deg) translate(${-Math.round(camera.x)}px, ${-Math.round(camera.y)}px)`;
+    
+    // 4. Update world chunks
+    updateChunks();
+
+    gameLoopId = requestAnimationFrame(gameLoop);
+}
+
+
+function updateChunks() {
+    const gameWorld = document.getElementById('game-world');
+    if (!gameWorld) return;
+    const requiredChunks = new Set();
+    
+    const centerChunkX = Math.round(camera.x / CHUNK_SIZE);
+    const centerChunkY = Math.round(camera.y / CHUNK_SIZE);
+
+    for (let x = centerChunkX - RENDER_DISTANCE; x <= centerChunkX + RENDER_DISTANCE; x++) {
+        for (let y = centerChunkY - RENDER_DISTANCE; y <= centerChunkY + RENDER_DISTANCE; y++) {
+            const key = `${x},${y}`;
+            requiredChunks.add(key);
+
+            if (!activeChunks.has(key)) {
+                const chunk = document.createElement('div');
+                chunk.className = 'world-chunk';
+                chunk.style.left = `${x * CHUNK_SIZE}px`;
+                chunk.style.top = `${y * CHUNK_SIZE}px`;
+                gameWorld.appendChild(chunk);
+                activeChunks.set(key, chunk);
+            }
+        }
+    }
+
+    for (const [key, chunk] of activeChunks.entries()) {
+        if (!requiredChunks.has(key)) {
+            chunk.remove();
+            activeChunks.delete(key);
+        }
+    }
+}
+
+
 function initGameScene(finalPlayerSlots) {
     const gameWorld = document.getElementById('game-world');
-    gameWorld.innerHTML = ''; // Clear previous characters
+    gameWorld.innerHTML = ''; // Clear previous content
+    activeChunks.clear();
+    playerPositions = [];
 
+    // Initialize player positions and elements
+    const occupiedCount = finalPlayerSlots.filter(s => s.occupied).length;
+    let playerIdx = 0;
     finalPlayerSlots.forEach((slot, index) => {
         if (slot.occupied) {
             const characterData = characters[slot.characterIndex];
@@ -13,7 +109,6 @@ function initGameScene(finalPlayerSlots) {
                 imgSrc = characterData.img;
             }
             
-            // Use the pre-processed, colorized image from the cache
             const cachedImg = window.characterImageCache[imgSrc]?.[slot.color];
 
             const charEl = document.createElement('div');
@@ -21,59 +116,66 @@ function initGameScene(finalPlayerSlots) {
             charEl.id = `player-${index}`;
             charEl.style.backgroundImage = `url(${cachedImg || imgSrc})`;
 
-            // Initial positioning at the "bottom" of the screen, spread out.
-            const startX = 50 + (index - 1.5) * 15;
-            const startY = 85;
-            charEl.style.left = `${startX}%`;
-            charEl.style.top = `${startY}%`;
-            charEl.dataset.x = startX;
-            charEl.dataset.y = startY;
+            // Spread out players at start
+            const startX = (playerIdx - (occupiedCount - 1) / 2) * 150;
+            const startY = 500; // An initial offset from the center
+            playerIdx++;
+
+            playerPositions[index] = {
+                x: startX,
+                y: startY,
+                targetX: startX,
+                targetY: startY,
+                el: charEl
+            };
+            
+            charEl.style.left = `${startX}px`;
+            charEl.style.top = `${startY}px`;
 
             gameWorld.appendChild(charEl);
+        } else {
+            playerPositions[index] = null;
         }
     });
 
     setupMovement();
+    
+    // Center camera on our player initially
+    const myPlayerPos = playerPositions[mySlotIndex];
+    if (myPlayerPos) {
+        camera.x = myPlayerPos.x;
+        camera.y = myPlayerPos.y;
+    }
+
+    if (gameLoopId) {
+        cancelAnimationFrame(gameLoopId);
+    }
+    lastTimestamp = 0;
+    gameLoopId = requestAnimationFrame(gameLoop);
 }
 
 // Function to convert screen coordinates to world plane coordinates
 function screenToWorld(clientX, clientY) {
     const gameScene = document.getElementById('game-scene');
-    const gameWorld = document.getElementById('game-world');
-    if (!gameScene || !gameWorld) return null;
+    if (!gameScene) return null;
 
     const sceneRect = gameScene.getBoundingClientRect();
-
-    // CSS properties
-    const perspective = 1000; // from #game-scene { perspective: 1000px; }
-    const angle = 60 * Math.PI / 180; // from #game-world { transform: rotateX(60deg); }
+    const perspective = 1000; 
+    const angle = 60 * Math.PI / 180;
     
-    // 1. Ray direction in View Space
-    // The camera (eye) is at (0, 0, perspective).
-    // The click point is on the screen plane (z=0).
-    // We get the click coordinates relative to the center of the scene.
     const x_s = clientX - sceneRect.left - sceneRect.width / 2;
     const y_s = clientY - sceneRect.top - sceneRect.height / 2;
     const ray_dir = { x: x_s, y: y_s, z: -perspective };
 
-    // 2. The game plane is rotated around the X-axis.
-    // The normal vector of the un-rotated plane (z=0) is (0, 0, 1).
-    // After rotation, the new normal vector is (0, -sin(angle), cos(angle)).
     const plane_normal = { x: 0, y: -Math.sin(angle), z: Math.cos(angle) };
-    const plane_point = { x: 0, y: 0, z: 0 }; // The plane passes through the origin.
+    const plane_point = { x: 0, y: 0, z: 0 }; 
 
-    // 3. Find intersection of the ray with the plane.
-    // The ray starts at the camera position.
     const camera_pos = { x: 0, y: 0, z: perspective };
 
-    // Using the line-plane intersection formula:
-    // t = ((plane_point - line_origin) . plane_normal) / (line_direction . plane_normal)
     const numerator = (plane_point.x - camera_pos.x) * plane_normal.x + (plane_point.y - camera_pos.y) * plane_normal.y + (plane_point.z - camera_pos.z) * plane_normal.z;
     const denominator = ray_dir.x * plane_normal.x + ray_dir.y * plane_normal.y + ray_dir.z * plane_normal.z;
 
-    if (Math.abs(denominator) < 1e-6) {
-        return null; // Ray is parallel to the plane, no intersection.
-    }
+    if (Math.abs(denominator) < 1e-6) return null;
 
     const t = numerator / denominator;
     const intersect_point = {
@@ -82,20 +184,13 @@ function screenToWorld(clientX, clientY) {
         z: camera_pos.z + t * ray_dir.z
     };
 
-    // 4. Un-rotate the intersection point to get coordinates on the 2D plane.
-    // We need to rotate it back by -angle around the X-axis.
-    // x' = x
-    // y' = y * cos(-angle) - z * sin(-angle)
-    // z' = y * sin(-angle) + z * cos(-angle)
     const cos_neg_angle = Math.cos(-angle);
     const sin_neg_angle = Math.sin(-angle);
-    const world_x = intersect_point.x;
-    const world_y = intersect_point.y * cos_neg_angle - intersect_point.z * sin_neg_angle;
+    const world_x_relative = intersect_point.x;
+    const world_y_relative = intersect_point.y * cos_neg_angle - intersect_point.z * sin_neg_angle;
     
-    // 5. Convert world pixel coordinates to percentage.
-    const worldRect = gameWorld.getBoundingClientRect();
-    const targetX = (world_x / worldRect.width + 0.5) * 100;
-    const targetY = (world_y / worldRect.height + 0.5) * 100;
+    const targetX = world_x_relative + camera.x;
+    const targetY = world_y_relative + camera.y;
 
     return { x: targetX, y: targetY };
 }
@@ -103,44 +198,38 @@ function screenToWorld(clientX, clientY) {
 
 function setupMovement() {
     const gameWorld = document.getElementById('game-world');
-    const myCharacterEl = document.getElementById(`player-${mySlotIndex}`);
 
-    if (!myCharacterEl) return;
+    if (!playerPositions[mySlotIndex]) return;
 
     gameWorld.addEventListener('click', (e) => {
         const worldCoords = screenToWorld(e.clientX, e.clientY);
         if (!worldCoords) return;
 
-        // Clamp values to stay within the world bounds (0-100%)
-        const targetX = Math.max(0, Math.min(100, worldCoords.x));
-        const targetY = Math.max(0, Math.min(100, worldCoords.y));
+        const targetX = worldCoords.x;
+        const targetY = worldCoords.y;
 
-        // Create and show a move indicator
         const indicator = document.createElement('div');
         indicator.className = 'move-indicator';
-        indicator.style.left = `${targetX}%`;
-        indicator.style.top = `${targetY}%`;
+        indicator.style.left = `${targetX}px`;
+        indicator.style.top = `${targetY}px`;
         gameWorld.appendChild(indicator);
         setTimeout(() => indicator.remove(), 750); // Remove after animation
 
         updatePlayerPosition(mySlotIndex, targetX, targetY);
 
-        // Send movement to host (or process if host)
         const moveData = { type: 'player_move', slotIndex: mySlotIndex, x: targetX, y: targetY };
         if (isHost) {
-            // Host processes and broadcasts to everyone except the sender
             broadcastToClients(moveData, mySlotIndex);
         } else {
-            // Client sends to host
             sendToHost(moveData);
         }
     });
 }
 
 function updatePlayerPosition(slotIndex, x, y) {
-    const characterEl = document.getElementById(`player-${slotIndex}`);
-    if (characterEl) {
-        characterEl.style.left = `${x}%`;
-        characterEl.style.top = `${y}%`;
+    const player = playerPositions[slotIndex];
+    if (player) {
+        player.targetX = x;
+        player.targetY = y;
     }
 }

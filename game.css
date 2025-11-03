@@ -19,12 +19,17 @@
 
 #game-world {
     position: relative;
-    width: 150vmax;
-    height: 150vmax;
     transform-style: preserve-3d;
-    transform: rotateX(60deg) rotateZ(0deg);
-    background-image: url('/grass_texture.png');
-    background-size: 200px 200px;
+    transform: rotateX(60deg);
+    image-rendering: pixelated;
+}
+
+.world-chunk {
+    position: absolute;
+    width: 512px;
+    height: 512px;
+    background-image: url('/rugged_terrain.png');
+    background-size: 512px 512px;
     image-rendering: pixelated;
 }
 
@@ -38,7 +43,6 @@
     /* Counter-rotate to stand upright on the tilted plane */
     transform: translate(-50%, -100%) rotateX(-60deg);
     transform-origin: bottom center;
-    transition: left 0.5s linear, top 0.5s linear;
     image-rendering: pixelated; /* Ensures character sprites look crisp */
 }
 
@@ -106,4 +110,3 @@
     cursor: not-allowed;
     box-shadow: none;
 }
-
