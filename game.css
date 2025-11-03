@@ -1,0 +1,80 @@
+#game-scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #1a2e3e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    overflow: hidden;
+    cursor: var(--relic-cursor);
+}
+
+#game-scene.hidden {
+    display: none;
+}
+
+#game-world {
+    position: relative;
+    width: 200vw;
+    height: 200vh;
+    transform-style: preserve-3d;
+    transform: rotateX(60deg) rotateZ(0deg);
+    background: radial-gradient(ellipse at center, #3a5a78 0%, #1a2e3e 70%);
+}
+
+.player-character {
+    position: absolute;
+    width: 100px;
+    height: 150px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    /* Counter-rotate to stand upright on the tilted plane */
+    transform: translate(-50%, -100%) rotateX(-60deg);
+    transform-origin: bottom center;
+    transition: left 0.5s linear, top 0.5s linear;
+}
+
+#game-controls {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+}
+
+#game-controls.hidden {
+    display: none;
+}
+
+#start-game-btn {
+    background: #4ade80;
+    border: 2px solid #fff;
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 15px 30px;
+    border-radius: 12px;
+    cursor: var(--relic-cursor);
+    transition: all 0.3s ease;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+}
+
+#start-game-btn:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6);
+}
+
+#start-game-btn:disabled {
+    background: #666;
+    color: #aaa;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
