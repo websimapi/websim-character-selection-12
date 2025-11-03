@@ -89,10 +89,10 @@
     border: 2px solid #fff;
     color: #fff;
     font-family: 'Cinzel', serif;
-    font-size: 1.5rem;
+    font-size: 1rem;
     font-weight: 700;
-    padding: 15px 30px;
-    border-radius: 12px;
+    padding: 8px 16px;
+    border-radius: 8px;
     cursor: var(--relic-cursor);
     transition: all 0.3s ease;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
